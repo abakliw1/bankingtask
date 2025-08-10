@@ -1,0 +1,18 @@
+services:
+  receipts:
+    image: receipts:latest
+    build: .
+    volumes:
+      - ./receipts:/app/receipts
+      - ./financial_data.csv:/app/financial_data.csv
+      - ./env-prod:/app/.env:ro
+    environment:
+      - TZ=America/Chicago
+
+    entrypoint: ["poetry", "run"]
+    command:
+      [
+        "bash",
+        "-c",
+        "while true; do receipt-scanner && receipt-extract; sleep 12h; done",
+      ]
