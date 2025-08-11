@@ -3,7 +3,7 @@ import { db } from "./firebase";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import brcypt from "bcryptjs";
 
-export default function SignUp(onSignedIn = () => {}) {
+export default function SignUp({ onSignedIn, onSwitchToLogin }) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [touched, setTouched] = useState(false);
@@ -82,6 +82,12 @@ export default function SignUp(onSignedIn = () => {}) {
                     style={{ marginTop: 16, width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid #111", background: "#111", color: "#fff", fontWeight: 600 }}>
                         Continue
                 </button>
+
+                <div style={{ marginTop: 16, textAlign: "center" }}>
+                    <button type="button" onClick={onSwitchToLogin} style={{ background: "none", border: "none", color: "#0066cc", cursor: "pointer", textDecoration: "underline" }}>
+                        Already have an account? Log in
+                    </button>
+                </div>
 
                 <p style={{ fontSize: 12, color: "#777", marginTop: 12 }}>
                     <strong>Note:</strong> This is a demo app. Your credentials are not stored anywhere and are only used to fetch your emails.

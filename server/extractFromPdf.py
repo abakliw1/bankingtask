@@ -33,6 +33,16 @@ PAYABLE_PAT = re.compile(r"make\s*checks?\s*payable\s*to", re.I)
 
 # ------------------ supplier helpers ----------------
 
+def prettify_supplier_for_display(name: str | None) -> str | None:
+    if not name: return name
+    t = name.strip()
+    if t.isupper():
+        parts = t.split()
+        def fix(w: str) -> str:
+            return w if len(w) <= 3 else w.capitalize()
+        return " ".join(fix(w) for w in parts)
+    return t
+
 def _clean_candidate(line: str) -> str:
     """
     Trim a candidate supplier line down to the leading run of
@@ -91,7 +101,7 @@ def parse_pdf_from_bytes(pdf_bytes: bytes, filename: str | None = None) -> dict[
         lines = [ln.strip() for ln in page_text.splitlines() if ln.strip()]
     
     info = {
-        "supplier": extract_supplier(lines),
+        "supplier": prettify_supplier_for_display(extract_supplier(lines)),
         "bill_date": extract_bill_date(page_text),
         "amount_due": extract_amount_due(page_text),
         "file": filename or "attachment.pdf",

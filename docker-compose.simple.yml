@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  # Backend API Server
+  api-server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - FLASK_APP=api_server.py
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/receipt-displayer-firebase-adminsdk-fbsvc-5dff151e35
+      - EMAIL_HOST=imap.gmail.com
+      - EMAIL_PORT=993
+    volumes:
+      - ./server:/app
+      - ./secrets:/app/secrets:ro # Mount secrets directory for Firebase credentials
+    networks:
+      - banking-network
+
+  # Frontend React App
+  frontend:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:5000
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    depends_on:
+      - api-server
+    networks:
+      - banking-network
+
+networks:
+  banking-network:
+    driver: bridge

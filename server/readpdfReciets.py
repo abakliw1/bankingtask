@@ -54,10 +54,15 @@ def _connect() -> imaplib.IMAP4_SSL:
     """
     Connects to the IMAP server using credentials from environment variables.
     """
-    imap_host = os.getenv("EMAIL_HOST")
-    imap_port = int(os.getenv("EMAIL_PORT"))
+    imap_host = os.getenv("EMAIL_HOST", "imap.gmail.com")
+    imap_port = int(os.getenv("EMAIL_PORT", "993"))
     username = os.getenv("EMAIL_USERNAME")
     password = os.getenv("EMAIL_PASSWORD")
+
+    try:
+        imap_port = int(imap_port)
+    except (TypeError, ValueError):
+        imap_port = 993  # fallback
     
     print(f"Connecting to {imap_host}:{imap_port} with username: {username}")
     print(f"Password length: {len(password) if password else 0} characters")

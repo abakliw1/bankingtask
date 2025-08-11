@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # Backend API Server
+  api-server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - FLASK_APP=api_server.py
+    volumes:
+      - ./server:/app
+      - ./secrets:/app/secrets:ro # Mount secrets directory for Firebase credentials
+    depends_on:
+      - firebase-emulator
+    networks:
+      - banking-network
+
+  # Frontend React App
+  frontend:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:5000
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    depends_on:
+      - api-server
+    networks:
+      - banking-network
+
+  # Firebase Emulator (optional - for development)
+  firebase-emulator:
+    image: node:18-alpine
+    ports:
+      - "4000:4000" # Firebase Emulator UI
+      - "8080:8080" # Firestore
+      - "9099:9099" # Auth
+    environment:
+      - FIRESTORE_PROJECT_ID=receipt-displayer
+    volumes:
+      - ./firebase-emulator:/app
+    working_dir: /app
+    command: >
+      sh -c "npm install -g firebase-tools &&
+             firebase emulators:start --project=receipt-displayer"
+    networks:
+      - banking-network
+
+networks:
+  banking-network:
+    driver: bridge
+
+volumes:
+  node_modules:
