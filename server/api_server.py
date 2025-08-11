@@ -350,6 +350,7 @@ def upload_csv():
         return jsonify({"error": f"Server error: {str(e)}"}), 500
 
 if __name__ == '__main__':
+    port = int(os.environ.get("PORT", 8080))
     print("Starting Flask API server...")
     print("API endpoints:")
     print("  POST /api/process-pdf - Trigger PDF processing")
@@ -357,4 +358,4 @@ if __name__ == '__main__':
     print("  GET  /api/health - Health check")
     print("  DELETE /api/clear-status/<username> - Clear processing status")
     print()
-    app.run(host='0.0.0.0', port=5000, debug=True) 
+    app.run(host='0.0.0.0', port=port, debug=True) 
